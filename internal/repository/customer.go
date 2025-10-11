@@ -29,7 +29,7 @@ func (cr *customerRepository) FindAll(ctx context.Context) (result []domain.Cust
 
 func (cr *customerRepository) FindById(ctx context.Context, id string) (result domain.Customer, err error) {
 	dataset := cr.db.From(table).Where(goqu.C("deleted_at").IsNull()).Where(goqu.C("id").Eq(id))
-	_, err = dataset.ScanStructContext(ctx, &dataset)
+	_, err = dataset.ScanStructContext(ctx, &result)
 	return
 }
 

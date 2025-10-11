@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"time"
 
 	"github.com/andriilh/belajar-fiber/domain"
@@ -47,4 +48,51 @@ func (cs customerService) Create(ctx context.Context, req dto.CreateCustomerRequ
 	}
 
 	return cs.customerRepository.Save(ctx, &customer)
+}
+
+func (cs customerService) Show(ctx context.Context, id string) (dto.CustomerData, error) {
+	persisted, err := cs.customerRepository.FindById(ctx, id)
+	if err != nil {
+		return dto.CustomerData{}, err
+	}
+
+	if persisted.ID == "" {
+		return dto.CustomerData{}, errors.New("customer data not found")
+	}
+
+	return dto.CustomerData{
+		Id:   persisted.ID,
+		Code: persisted.Code,
+		Name: persisted.Name,
+	}, nil
+}
+
+func (cs customerService) Update(ctx context.Context, req dto.UpdateCustomerRequest) error {
+	persisted, err := cs.customerRepository.FindById(ctx, req.ID)
+	if err != nil {
+		return err
+	}
+
+	if persisted.ID == "" {
+		return errors.New("customer data not found")
+	}
+
+	persisted.Code = req.Code
+	persisted.Name = req.Name
+	persisted.UpdatedAt = sql.NullTime{Valid: true, Time: time.Now()}
+
+	return cs.customerRepository.Update(ctx, &persisted)
+}
+
+func (cs customerService) Delete(ctx context.Context, id string) error {
+	persisted, err := cs.customerRepository.FindById(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	if persisted.ID == "" {
+		return errors.New("customer data not found")
+	}
+
+	return cs.customerRepository.Delete(ctx, id)
 }
