@@ -15,16 +15,19 @@ type customerApi struct {
 	customerService domain.CustomerService
 }
 
-func NewCustomer(app *fiber.App, customerService domain.CustomerService) {
+func NewCustomer(
+	app *fiber.App,
+	customerService domain.CustomerService,
+	authMiddleware fiber.Handler) {
 	ca := customerApi{
 		customerService: customerService,
 	}
 
-	app.Get("/customers", ca.Index)
-	app.Post("/customers", ca.Create)
-	app.Get("/customers/:id", ca.Show)
-	app.Put("/customers/:id", ca.Update)
-	app.Delete("/customers/:id", ca.Delete)
+	app.Get("/customers", ca.Index, authMiddleware)
+	app.Post("/customers", ca.Create, authMiddleware)
+	app.Get("/customers/:id", ca.Show, authMiddleware)
+	app.Put("/customers/:id", ca.Update, authMiddleware)
+	app.Delete("/customers/:id", ca.Delete, authMiddleware)
 }
 
 func (ca customerApi) Index(ctx *fiber.Ctx) error {

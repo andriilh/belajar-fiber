@@ -22,6 +22,8 @@ func TranslateTag(fd validator.FieldError) string {
 	switch fd.ActualTag() {
 	case "required":
 		return fmt.Sprintf("%s field is required", fd.StructField())
+	case "email":
+		return fmt.Sprintf("%s field must be valid email", fd.StructField())
 	}
 
 	return "Validation failed"
