@@ -8,6 +8,7 @@ import (
 	"github.com/andriilh/belajar-fiber/domain"
 	"github.com/andriilh/belajar-fiber/dto"
 	"github.com/andriilh/belajar-fiber/internal/util"
+	"github.com/andriilh/belajar-fiber/internal/util/standard"
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -37,10 +38,10 @@ func (ca customerApi) Index(ctx *fiber.Ctx) error {
 	res, err := ca.customerService.Index(c)
 	if err != nil {
 		return ctx.Status(http.StatusInternalServerError).
-			JSON(dto.CreateResponseError(err.Error()))
+			JSON(dto.ResponseWithoutData(err.Error(), standard.ServerError))
 	}
 
-	return ctx.JSON(dto.CreateResponseSuccess(res))
+	return ctx.Status(http.StatusOK).JSON(dto.ResponseWithData("success", standard.Success, res))
 }
 
 func (ca customerApi) Create(ctx *fiber.Ctx) error {
@@ -54,15 +55,15 @@ func (ca customerApi) Create(ctx *fiber.Ctx) error {
 
 	fails := util.Validate(req)
 	if len(fails) > 0 {
-		return ctx.Status(http.StatusBadRequest).JSON(dto.CreateResponseErrorData("Validation failed", fails))
+		return ctx.Status(http.StatusBadRequest).JSON(dto.ResponseWithData("validation failed", standard.ValidationError, fails))
 	}
 
 	err := ca.customerService.Create(c, req)
 	if err != nil {
-		return ctx.Status(http.StatusInternalServerError).JSON(dto.CreateResponseError(err.Error()))
+		return ctx.Status(http.StatusInternalServerError).JSON(dto.ResponseWithoutData(err.Error(), standard.ServerError))
 	}
 
-	return ctx.Status(http.StatusCreated).JSON(dto.CreateResponseSuccess(""))
+	return ctx.Status(http.StatusCreated).JSON(dto.ResponseWithoutData("success", standard.Success))
 }
 
 func (ca customerApi) Show(ctx *fiber.Ctx) error {
@@ -72,10 +73,10 @@ func (ca customerApi) Show(ctx *fiber.Ctx) error {
 	res, err := ca.customerService.Show(c, ctx.Params("id"))
 	if err != nil {
 		return ctx.Status(http.StatusInternalServerError).
-			JSON(dto.CreateResponseError(err.Error()))
+			JSON(dto.ResponseWithoutData(err.Error(), standard.ServerError))
 	}
 
-	return ctx.JSON(dto.CreateResponseSuccess(res))
+	return ctx.Status(http.StatusOK).JSON(dto.ResponseWithData("success", standard.Success, res))
 }
 
 func (ca customerApi) Update(ctx *fiber.Ctx) error {
@@ -89,17 +90,17 @@ func (ca customerApi) Update(ctx *fiber.Ctx) error {
 
 	fails := util.Validate(req)
 	if len(fails) > 0 {
-		return ctx.Status(http.StatusBadRequest).JSON(dto.CreateResponseErrorData("validation failed", fails))
+		return ctx.Status(http.StatusBadRequest).JSON(dto.ResponseWithData("validation failed", standard.ValidationError, fails))
 	}
 
 	req.ID = ctx.Params("id")
 
 	err := ca.customerService.Update(c, req)
 	if err != nil {
-		return ctx.Status(http.StatusInternalServerError).JSON(dto.CreateResponseError(err.Error()))
+		return ctx.Status(http.StatusInternalServerError).JSON(dto.ResponseWithoutData(err.Error(), standard.ServerError))
 	}
 
-	return ctx.Status(http.StatusOK).JSON(dto.CreateResponseSuccess(""))
+	return ctx.Status(http.StatusOK).JSON(dto.ResponseWithoutData("success", standard.Success))
 }
 
 func (ca customerApi) Delete(ctx *fiber.Ctx) error {
@@ -109,7 +110,7 @@ func (ca customerApi) Delete(ctx *fiber.Ctx) error {
 	id := ctx.Params("id")
 	err := ca.customerService.Delete(c, id)
 	if err != nil {
-		return ctx.Status(http.StatusInternalServerError).JSON(dto.CreateResponseError(err.Error()))
+		return ctx.Status(http.StatusInternalServerError).JSON(dto.ResponseWithoutData(err.Error(), standard.ServerError))
 	}
 
 	return ctx.SendStatus(http.StatusNoContent)

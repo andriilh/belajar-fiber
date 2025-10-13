@@ -108,7 +108,7 @@ func (ua userApi) Update(ctx *fiber.Ctx) error {
 		return ctx.Status(http.StatusInternalServerError).JSON(dto.ResponseWithoutData(err.Error(), standard.ServerError))
 	}
 
-	return ctx.Status(http.StatusOK).JSON(dto.CreateResponseSuccess(""))
+	return ctx.Status(http.StatusOK).JSON(dto.ResponseWithoutData("success", standard.Success))
 }
 
 func (ua userApi) Delete(ctx *fiber.Ctx) error {
