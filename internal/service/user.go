@@ -65,3 +65,72 @@ func (us userService) Create(ctx context.Context, req dto.CreateUserRequest) err
 
 	return us.userRepository.Save(ctx, &user)
 }
+
+func (us userService) Show(ctx context.Context, id string) (dto.UserData, error) {
+	persisted, err := us.userRepository.FindById(ctx, id)
+	if err != nil {
+		return dto.UserData{}, err
+	}
+
+	if persisted.ID == "" {
+		return dto.UserData{}, errors.New("user data not found")
+	}
+
+	return dto.UserData{
+		ID:    persisted.ID,
+		Name:  persisted.Name,
+		Email: persisted.Email,
+	}, nil
+}
+
+func (us userService) Update(ctx context.Context, req dto.UpdateUserRequest) error {
+	persisted, err := us.userRepository.FindById(ctx, req.ID)
+	if err != nil {
+		return err
+	}
+
+	if persisted.ID == "" {
+		return errors.New("user data not found")
+	}
+
+	// Check if the email is used by other users
+	// Check only if email is change
+	if persisted.Email != req.Email {
+		existedEmail, err := us.userRepository.FindByEmail(ctx, req.Email)
+		if err != nil {
+			return err
+		}
+
+		if existedEmail.ID != req.ID {
+			return errors.New("email")
+		}
+	}
+
+	persisted.Name = req.Name
+	persisted.Email = req.Email
+	persisted.UpdatedAt = sql.NullTime{Valid: true, Time: time.Now()}
+
+	if req.Password != "" {
+		bytes, err := bcrypt.GenerateFromPassword([]byte(req.Password), bcrypt.DefaultCost)
+		if err != nil {
+			return err
+		}
+
+		persisted.Password = string(bytes)
+	}
+
+	return us.userRepository.Update(ctx, &persisted)
+}
+
+func (us userService) Delete(ctx context.Context, id string) error {
+	persisted, err := us.userRepository.FindById(ctx, id)
+	if err != nil {
+		return err
+	}
+
+	if persisted.ID == "" {
+		return errors.New("user data not found")
+	}
+
+	return us.userRepository.Delete(ctx, id)
+}

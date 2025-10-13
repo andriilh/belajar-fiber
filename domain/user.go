@@ -29,4 +29,7 @@ type UserRepository interface {
 type UserService interface {
 	Index(ctx context.Context) ([]dto.UserData, error)
 	Create(ctx context.Context, req dto.CreateUserRequest) error
+	Show(ctx context.Context, id string) (dto.UserData, error)
+	Update(ctx context.Context, req dto.UpdateUserRequest) error
+	Delete(ctx context.Context, id string) error
 }

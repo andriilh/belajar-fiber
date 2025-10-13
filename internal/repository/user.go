@@ -22,7 +22,7 @@ func NewUser(con *sql.DB) domain.UserRepository {
 }
 
 func (ur userRepository) FindByEmail(ctx context.Context, email string) (result domain.User, err error) {
-	dataset := ur.db.From(ur.table).Where(goqu.C("email").Eq(email))
+	dataset := ur.db.From(ur.table).Where(goqu.C("email").Eq(email)).Where(goqu.C("deleted_at").IsNull())
 	_, err = dataset.ScanStructContext(ctx, &result)
 	return
 }
