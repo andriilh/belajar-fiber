@@ -8,6 +8,7 @@ import (
 	"github.com/andriilh/belajar-fiber/domain"
 	"github.com/andriilh/belajar-fiber/dto"
 	"github.com/andriilh/belajar-fiber/internal/util"
+	"github.com/andriilh/belajar-fiber/internal/util/standard"
 	"github.com/gofiber/fiber/v2"
 )
 
@@ -35,13 +36,13 @@ func (aa authApi) Login(ctx *fiber.Ctx) error {
 
 	fails := util.Validate(req)
 	if len(fails) > 0 {
-		return ctx.Status(http.StatusBadRequest).JSON(dto.CreateResponseErrorData("validation failed", fails))
+		return ctx.Status(http.StatusBadRequest).JSON(dto.ResponseWithData("validation failed", standard.ValidationError, fails))
 	}
 
 	res, err := aa.authService.Login(c, req)
 	if err != nil {
-		return ctx.Status(http.StatusInternalServerError).JSON(dto.CreateResponseError(err.Error()))
+		return ctx.Status(http.StatusInternalServerError).JSON(dto.ResponseWithoutData(err.Error(), standard.ServerError))
 	}
 
-	return ctx.Status(http.StatusOK).JSON(dto.CreateResponseSuccess(res))
+	return ctx.Status(http.StatusOK).JSON(dto.ResponseWithData("success", standard.Success, res))
 }

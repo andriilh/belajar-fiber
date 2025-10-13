@@ -10,6 +10,7 @@ const (
 	BadError        = "40"
 	ValidationError = "41"
 	NotFound        = "42"
+	Unauthorized    = "43"
 
 	ServerError = "90"
 )

@@ -23,11 +23,11 @@ func NewCustomer(
 		customerService: customerService,
 	}
 
-	app.Get("/customers", ca.Index, authMiddleware)
-	app.Post("/customers", ca.Create, authMiddleware)
-	app.Get("/customers/:id", ca.Show, authMiddleware)
-	app.Put("/customers/:id", ca.Update, authMiddleware)
-	app.Delete("/customers/:id", ca.Delete, authMiddleware)
+	app.Get("/customers", authMiddleware, ca.Index)
+	app.Post("/customers", authMiddleware, ca.Create)
+	app.Get("/customers/:id", authMiddleware, ca.Show)
+	app.Put("/customers/:id", authMiddleware, ca.Update)
+	app.Delete("/customers/:id", authMiddleware, ca.Delete)
 }
 
 func (ca customerApi) Index(ctx *fiber.Ctx) error {
