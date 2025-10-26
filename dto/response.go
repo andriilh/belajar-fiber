@@ -27,3 +27,18 @@ func ResponseWithData[T any](message string, code string, data T) Response[T] {
 		Data:    data,
 	}
 }
+
+type FilterData struct {
+	Search   string
+	Sort     string // e.g., "title", "-title" (- for descending)
+	Page     int
+	PageSize int
+}
+
+type PaginatedData[T any] struct {
+	Data       []T   `json:"data"`
+	Total      int64 `json:"total"`
+	Page       int   `json:"page"`
+	PageSize   int   `json:"page_size"`
+	TotalPages int   `json:"total_pages"`
+}

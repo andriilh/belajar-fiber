@@ -31,14 +31,18 @@ func main() {
 
 	userRepository := repository.NewUser(dbConnection)
 	customerRepository := repository.NewCustomer(dbConnection)
+	bookRepository := repository.NewBook(dbConnection)
+	bookStockRepo := repository.NewBookStock(dbConnection)
 
 	authService := service.NewAuth(conf, userRepository)
 	userService := service.NewUser(userRepository)
 	customerService := service.NewCustomer(customerRepository)
+	bookService := service.NewBook(bookRepository, bookStockRepo)
 
 	api.NewAuth(app, authService)
 	api.NewUser(app, userService)
 	api.NewCustomer(app, customerService, jwtMid)
+	api.NewBook(app, bookService)
 
 	app.Listen(conf.Server.Host + ":" + conf.Server.Port)
 }

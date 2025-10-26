@@ -10,14 +10,15 @@ import (
 )
 
 type userRepository struct {
-	db    *goqu.Database
-	table string
+	*baseRepository
 }
 
 func NewUser(con *sql.DB) domain.UserRepository {
 	return &userRepository{
-		db:    goqu.New("default", con),
-		table: "users",
+		baseRepository: &baseRepository{
+			db:    goqu.New("default", con),
+			table: "books",
+		},
 	}
 }
 
